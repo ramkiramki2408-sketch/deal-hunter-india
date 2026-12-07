@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title id="seo-title">DEAL HUNTER INDIA | Find The Best Deals. Shop Smarter.</title>
+    <meta id="seo-description" name="description" content="Discover trending products, amazing offers and everyday essentials at affordable prices across Amazon India, Meesho, Myntra, and Flipkart. No sign-up required." />
+    <meta name="keywords" content="Deal Hunter India, online shopping deals India, Amazon India deals, Meesho trending products, budget fashion India, home and kitchen deals, electronics discounts" />
+    <meta name="theme-color" content="#0A0A0A" />
+
+    <!-- Open Graph / Social Meta -->
+    <meta property="og:title" content="DEAL HUNTER INDIA — Find The Best Deals. Shop Smarter." />
+    <meta property="og:description" content="Discover trending products, amazing offers and everyday essentials at affordable prices." />
+    <meta property="og:type" content="website" />
+
+    <!-- SEO JSON-LD Structured Data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "DEAL HUNTER INDIA",
+      "description": "Curated Indian shopping deals and trending product discovery platform across Amazon India, Meesho, Myntra, and Flipkart.",
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": "?q={search_term_string}",
+        "query-input": "required name=search_term_string"
+      }
+    }
+    </script>
+
+    <!-- Google Fonts: Plus Jakarta Sans & Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <!-- Externalized Frontend-Safe Environment Config -->
+    <script src="config.js"></script>
+
+    <!-- Supabase JS SDK v2 (Uses public anon key only; service-role key is never used in frontend) -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        serif: ['"Playfair Display"', 'serif'],
+                    },
+                    colors: {
+                        obsidian: {
+                            950: '#0A0A0A',
+                            900: '#111114',
+                            800: '#19191E',
+                            700: '#26262E',
+                        },
+                        gold: {
+                            200: '#FEF08A',
+                            300: '#FFD43B',
+                            400: '#F5B800',
+                            500: '#D4AF37',
+                            600: '#B59410',
+                            700: '#8C6D08',
+                        }
+                    },
+                    boxShadow: {
+                        'luxe': '0 10px 28px -6px rgba(10, 10, 10, 0.06), 0 4px 12px -2px rgba(10, 10, 10, 0.03)',
+                        'luxe-hover': '0 20px 40px -10px rgba(10, 10, 10, 0.13), 0 8px 18px -4px rgba(245, 184, 0, 0.18)',
+                        'gold-glow': '0 10px 28px -4px rgba(245, 184, 0, 0.42)',
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #FAFAFA;
+            color: #0A0A0A;
+        }
+
+        .hero-editorial-bg {
+            background-color: #0A0A0A;
+            background-image:
+                linear-gradient(105deg, rgba(10, 10, 10, 0.96) 0%, rgba(10, 10, 10, 0.88) 48%, rgba(10, 10, 10, 0.72) 100%),
+                radial-gradient(circle at 82% 20%, rgba(245, 197, 24, 0.24) 0%, transparent 45%),
+                url('https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1800&q=80');
+            background-size: cover;
+            background-position: center right;
+        }
+
+        .gold-gradient-text {
+            background: linear-gradient(110deg, #F5C518 0%, #FEF08A 48%, #D4AF37 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .product-card-img {
+            transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .product-card:hover .product-card-img {
+            transform: scale(1.07);
+        }
+
+        .cat-card-img {
+            transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .cat-card:hover .cat-card-img {
+            transform: scale(1.09);
+        }
+
+        .reveal-up {
+            opacity: 0;
+            transform: translateY(18px);
+            transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal-up.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @keyframes cardFilterFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px) scale(0.985);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        .filter-card-animate {
+            animation: cardFilterFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-gold-400 selection:text-obsidian-950 flex flex-col min-h-screen">
+
+    <!-- 1. TOP TRANSPARENCY & AFFILIATE DISCLOSURE BAR -->
+    <div class="bg-obsidian-950 text-gray-300 text-[11px] sm:text-xs py-2 px-4 border-b border-white/10">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-1 text-center sm:text-left">
+            <p class="flex items-center justify-center sm:justify-start gap-2">
+                <span class="inline-block w-2 h-2 rounded-full bg-gold-400 animate-pulse shrink-0"></span>
+                <span>Curated Indian Deals from <strong class="text-white">Amazon India, Meesho, Myntra &amp; Flipkart</strong></span>
+            </p>
+            <p class="text-gray-400">
+                <span id="top-disclosure-text">Reader-supported: We may earn a commission via authorized affiliate links at zero extra cost to you.</span>
+                <button type="button" onclick="navigateTo('disclosure')" class="text-gold-400 hover:text-gold-300 underline font-semibold ml-1">Affiliate Disclosure</button>
+            </p>
+        </div>
+    </div>
+
+    <!-- 2. STICKY GLASSMORPHIC HEADER -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-gray-200/80 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 md:h-20 gap-3 md:gap-6">
+                <a href="#home" onclick="resetAllFilters(true); return false;" class="flex items-center gap-2.5 sm:gap-3 shrink-0 group">
+                    <div class="w-10 h-10 md:w-11 md:h-11 rounded-xl bg-obsidian-950 border border-gold-400/50 flex items-center justify-center shadow-md group-hover:border-gold-400 group-hover:shadow-gold-glow transition-all">
+                        <svg class="w-6 h-6 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l2-9 5 4 2-6 2 6 5-4 2 9H3z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 20h16" />
+                        </svg>
+                    </div>
+                    <div class="leading-tight">
+                        <div class="flex items-center gap-1.5">
+                            <span class="font-extrabold text-sm sm:text-lg md:text-xl tracking-tight text-obsidian-950">DEAL HUNTER</span>
+                            <span class="px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider bg-gold-400 text-obsidian-950 rounded">INDIA</span>
+                        </div>
+                        <p class="text-[11px] text-gray-500 font-medium hidden sm:block">Curated Deals &amp; Smart Shopping</p>
+                    </div>
+                </a>
+
+                <div class="hidden md:flex flex-1 max-w-xl relative">
+                    <div class="relative w-full">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z" />
+                            </svg>
+                        </span>
+                        <input
+                            type="text"
+                            id="desktop-search-input"
+                            oninput="handleSearchInput(this.value, false)"
+                            onkeydown="if(event.key==='Enter'){event.preventDefault(); handleSearchInput(this.value, true);}"
+                            placeholder="Search fashion, beauty, electronics, kitchen, Amazon or Meesho..."
+                            aria-label="Search products"
+                            class="w-full pl-11 pr-20 py-2.5 bg-gray-100/90 hover:bg-gray-100 focus:bg-white text-sm text-obsidian-950 rounded-xl border border-gray-200 focus:border-gold-400 focus:ring-2 focus:ring-gold-400/30 outline-none transition-all"
+                        />
+                        <button
+                            type="button"
+                            id="desktop-clear-search"
+                            onclick="clearSearch()"
+                            class="hidden absolute inset-y-1.5 right-2 px-2.5 text-xs font-bold text-gray-600 hover:text-obsidian-950 bg-gray-200/80 rounded-lg transition"
+                        >
+                            Clear
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <span id="db-connection-pill" title="Live Supabase Backend Connection Status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-extrabold bg-zinc-100 text-zinc-700 border border-zinc-200 shrink-0">
+                        <span id="db-status-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+                        <span id="db-status-text">Checking DB...</span>
+                    </span>
+
+                    <a
+                        href="#owner-modal" onclick="openOwnerModal(); return false;"
+                        title="Open Full Admin Command Center"
+                        class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold bg-zinc-100 hover:bg-zinc-200 text-obsidian-950 border border-zinc-200 transition"
+                    >
+                        <span>Admin Portal ↗</span>
+                    </a>
+
+                    <button
+                        type="button"
+                        onclick="openOwnerModal()"
+                        title="Quick Manage Products & Affiliate Links"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-obsidian-950 text-gold-400 hover:bg-obsidian-800 border border-gold-400/40 shadow-sm transition-all"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                        </svg>
+                        <span class="hidden sm:inline">Manage Deals</span>
+                        <span class="sm:hidden">Admin</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        id="mobile-menu-btn"
+                        onclick="toggleMobileMenu()"
+                        aria-label="Toggle Navigation Menu"
+                        aria-expanded="false"
+                        class="lg:hidden p-2.5 rounded-xl text-obsidian-950 hover:bg-gray-100 border border-gray-200 transition"
+                    >
+                        <svg id="menu-icon-open" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                        <svg id="menu-icon-close" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="pb-3 md:hidden">
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z" />
+                        </svg>
+                    </span>
+                    <input
+                        type="text"
+                        id="mobile-search-input"
+                        oninput="handleSearchInput(this.value, false)"
+                        onkeydown="if(event.key==='Enter'){event.preventDefault(); handleSearchInput(this.value, true);}"
+                        placeholder="Search products, categories, Amazon, Meesho..."
+                        aria-label="Search products on mobile"
+                        class="w-full pl-9 pr-14 py-2.5 bg-gray-100 focus:bg-white text-sm text-obsidian-950 rounded-xl border border-gray-200 focus:border-gold-400 outline-none"
+                    />
+                    <button
+                        type="button"
+                        id="mobile-clear-search"
+                        onclick="clearSearch()"
+                        class="hidden absolute inset-y-1.5 right-1.5 px-2.5 text-xs font-bold text-gray-700 bg-gray-200 rounded-lg"
+                    >
+                        Clear
+                    </button>
+                </div>
+            </div>
+
+            <nav aria-label="Main Navigation" class="hidden lg:flex items-center justify-between py-2.5 border-t border-gray-100 text-sm font-bold">
+                <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="selectNavCategory('ALL', false)" data-nav="ALL" class="nav-link px-4 py-2 rounded-xl bg-obsidian-950 text-gold-400 transition">Home</button>
+                    <button type="button" onclick="selectNavCategory('Fashion', true)" data-nav="Fashion" class="nav-link px-4 py-2 rounded-xl text-gray-700 hover:text-obsidian-950 hover:bg-gray-100 transition">Fashion</button>
+                    <button type="button" onclick="selectNavCategory('Beauty & Skincare', true)" data-nav="Beauty & Skincare" class="nav-link px-4 py-2 rounded-xl text-gray-700 hover:text-obsidian-950 hover:bg-gray-100 transition">Beauty</button>
+                    <button type="button" onclick="selectNavCategory('Electronics & Gadgets', true)" data-nav="Electronics & Gadgets" class="nav-link px-4 py-2 rounded-xl text-gray-700 hover:text-obsidian-950 hover:bg-gray-100 transition">Electronics</button>
+                    <button type="button" onclick="selectNavCategory('Home & Kitchen', true)" data-nav="Home & Kitchen" class="nav-link px-4 py-2 rounded-xl text-gray-700 hover:text-obsidian-950 hover:bg-gray-100 transition">Home &amp; Kitchen</button>
+                    <button type="button" onclick="selectNavCategory('Best Deals', true)" data-nav="Best Deals" class="nav-link px-4 py-2 rounded-xl text-obsidian-950 bg-gold-400/20 hover:bg-gold-400/35 border border-gold-400/40 transition flex items-center gap-1.5">
+                        <span>⚡ Best Deals</span>
+                    </button>
+                    <button type="button" onclick="scrollToCatalogue()" class="px-4 py-2 rounded-xl text-gray-700 hover:text-obsidian-950 hover:bg-gray-100 transition">Full Catalogue</button>
+                </div>
+                <div class="flex items-center gap-5 text-xs font-semibold text-gray-500">
+                    <button type="button" onclick="navigateTo('about')" class="hover:text-obsidian-950 transition">About Us</button>
+                    <button type="button" onclick="navigateTo('disclosure')" class="hover:text-obsidian-950 transition">Disclosure</button>
+                    <button type="button" onclick="navigateTo('contact')" class="hover:text-obsidian-950 transition">Contact</button>
+                </div>
+            </nav>
+        </div>
+
+        <div id="mobile-nav-drawer" class="hidden lg:hidden bg-white border-t border-gray-200 px-4 pt-3 pb-5 shadow-2xl">
+            <div class="grid grid-cols-2 gap-2.5 mb-4">
+                <button type="button" onclick="selectNavCategory('ALL', false); closeMobileMenu()" class="text-left px-3.5 py-3 rounded-xl font-bold text-sm bg-obsidian-950 text-gold-400">🏠 Home</button>
+                <button type="button" onclick="selectNavCategory('Best Deals', true); closeMobileMenu()" class="text-left px-3.5 py-3 rounded-xl font-bold text-sm bg-gold-400/20 text-obsidian-950 border border-gold-400/50">⚡ Best Deals</button>
+                <button type="button" onclick="selectNavCategory('Fashion', true); closeMobileMenu()" class="text-left px-3.5 py-2.5 rounded-xl font-semibold text-sm text-gray-800 hover:bg-gray-100 border border-gray-100">👗 Fashion</button>
+                <button type="button" onclick="selectNavCategory('Beauty & Skincare', true); closeMobileMenu()" class="text-left px-3.5 py-2.5 rounded-xl font-semibold text-sm text-gray-800 hover:bg-gray-100 border border-gray-100">✨ Beauty</button>
+                <button type="button" onclick="selectNavCategory('Electronics & Gadgets', true); closeMobileMenu()" class="text-left px-3.5 py-2.5 rounded-xl font-semibold text-sm text-gray-800 hover:bg-gray-100 border border-gray-100">🎧 Electronics</button>
+                <button type="button" onclick="selectNavCategory('Home & Kitchen', true); closeMobileMenu()" class="text-left px-3.5 py-2.5 rounded-xl font-semibold text-sm text-gray-800 hover:bg-gray-100 border border-gray-100">🏡 Home &amp; Kitchen</button>
+                <button type="button" onclick="selectNavCategory(&quot;Women's Fashion&quot;, true); closeMobileMenu()" class="text-left px-3.5 py-2.5 rounded-xl font-medium text-xs text-gray-600 hover:bg-gray-100">Women's Fashion</button>
+                <button type="button" onclick="selectNavCategory(&quot;Men's Fashion&quot;, true); closeMobileMenu()" class="text-left px-3.5 py-2.5 rounded-xl font-medium text-xs text-gray-600 hover:bg-gray-100">Men's Fashion</button>
+                <button type="button" onclick="selectNavCategory('Accessories', true); closeMobileMenu()" class="text-left px-3.5 py-2.5 rounded-xl font-medium text-xs text-gray-600 hover:bg-gray-100">⌚ Accessories</button>
+                <button type="button" onclick="scrollToCatalogue(); closeMobileMenu()" class="text-left px-3.5 py-2.5 rounded-xl font-bold text-xs text-obsidian-950 bg-gray-100 hover:bg-gray-200">📦 Full Catalogue</button>
+            </div>
+            <div class="pt-3 border-t border-gray-100 flex flex-wrap gap-4 text-xs font-semibold text-gray-600">
+                <button type="button" onclick="navigateTo('about'); closeMobileMenu()">About Us</button>
+                <button type="button" onclick="navigateTo('contact'); closeMobileMenu()">Contact Us</button>
+                <button type="button" onclick="navigateTo('disclosure'); closeMobileMenu()">Affiliate Disclosure</button>
+                <button type="button" onclick="navigateTo('privacy'); closeMobileMenu()">Privacy Policy</button>
+                <button type="button" onclick="navigateTo('terms'); closeMobileMenu()">Terms</button>
+                <a href="#owner-modal" onclick="openOwnerModal(); return false;" class="text-amber-700 font-bold">Admin Portal ↗</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN STOREFRONT VIEW -->
+    <main id="main-storefront" class="flex-1">
+
+        <!-- 3. HERO PROMOTIONAL BANNER -->
+        <section id="home" class="hero-editorial-bg text-white relative overflow-hidden border-b border-gold-400/25">
+            <div class="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-gold-400/15 blur-3xl"></div>
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-20 lg:py-24 relative z-10">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                    <div class="lg:col-span-7 text-center lg:text-left">
+                        <div class="inline-flex flex-wrap items-center justify-center lg:justify-start gap-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-gold-400/40 text-gold-300 text-xs font-bold tracking-wider uppercase mb-6">
+                            <span>🇮🇳 India's Curated Deal Destination</span>
+                            <span class="text-white/40">•</span>
+                            <span>100% Free Browsing</span>
+                        </div>
+
+                        <h1 class="font-serif text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1] mb-5">
+                            FIND THE BEST DEALS. <span class="gold-gradient-text block sm:inline">SHOP SMARTER.</span>
+                        </h1>
+
+                        <p class="text-gray-200 text-base sm:text-lg lg:text-xl max-w-2xl mx-auto lg:mx-0 font-normal leading-relaxed mb-8">
+                            Discover trending products, amazing offers and everyday essentials at affordable prices.
+                        </p>
+
+                        <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+                            <a href="#catalogueSection" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-gold-400 hover:bg-gold-300 text-obsidian-950 font-extrabold text-sm sm:text-base tracking-wide shadow-gold-glow transition-all transform hover:-translate-y-0.5 text-center">
+                                EXPLORE DEALS
+                            </a>
+                            <a href="#trending-products" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-white/10 hover:bg-white/20 backdrop-blur-md text-white border border-white/30 hover:border-gold-400 font-bold text-sm sm:text-base tracking-wide transition-all transform hover:-translate-y-0.5 text-center">
+                                SHOP TRENDING
+                            </a>
+                        </div>
+
+                        <div class="mt-10 pt-7 border-t border-white/15">
+                            <p class="text-[11px] uppercase tracking-widest text-gray-400 font-bold mb-3">Partnered &amp; Curated Across Leading Stores</p>
+                            <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2.5">
+                                <button type="button" onclick="filterByPlatformQuick('Amazon India')" class="px-3.5 py-1.5 rounded-lg bg-white/10 hover:bg-gold-400 hover:text-obsidian-950 border border-white/15 text-xs font-bold transition">Amazon India</button>
+                                <button type="button" onclick="filterByPlatformQuick('Meesho')" class="px-3.5 py-1.5 rounded-lg bg-white/10 hover:bg-gold-400 hover:text-obsidian-950 border border-white/15 text-xs font-bold transition">Meesho</button>
+                                <button type="button" onclick="filterByPlatformQuick('Myntra')" class="px-3.5 py-1.5 rounded-lg bg-white/10 hover:bg-gold-400 hover:text-obsidian-950 border border-white/15 text-xs font-bold transition">Myntra</button>
+                                <button type="button" onclick="filterByPlatformQuick('Flipkart')" class="px-3.5 py-1.5 rounded-lg bg-white/10 hover:bg-gold-400 hover:text-obsidian-950 border border-white/15 text-xs font-bold transition">Flipkart</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-5">
+                        <div class="bg-obsidian-900/90 backdrop-blur-xl border border-gold-400/40 rounded-3xl p-5 sm:p-7 shadow-2xl">
+                            <div class="flex items-center justify-between mb-4 pb-3 border-b border-white/10">
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-gold-400 flex items-center gap-2">
+                                    <span class="w-2 h-2 rounded-full bg-gold-400 animate-ping"></span>
+                                    Featured Deal Spotlight
+                                </span>
+                                <span class="text-[11px] text-gray-400 font-medium">Direct Store Link</span>
+                            </div>
+                            <div id="hero-spotlight-card"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. IMAGE-BASED CATEGORY SECTION -->
+        <section id="category-showcase" class="py-12 sm:py-16 bg-white border-b border-gray-100">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 sm:mb-10 gap-3">
+                    <div>
+                        <span class="text-xs font-extrabold uppercase tracking-widest text-gold-600">Curated Collections</span>
+                        <h2 class="font-serif text-3xl sm:text-4xl font-extrabold text-obsidian-950 tracking-tight mt-1">Shop by Category</h2>
+                    </div>
+                    <p class="text-sm text-gray-500">Tap any category to filter the live Product Catalogue below</p>
+                </div>
+
+                <div id="categories-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5 sm:gap-5"></div>
+            </div>
+        </section>
+
+        <!-- 5. PREMIUM PRODUCT CATALOGUE SECTION -->
+        <section id="catalogueSection" class="py-14 sm:py-20 bg-white border-b border-zinc-200/80">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-obsidian-950 text-gold-400 text-[11px] font-extrabold uppercase tracking-widest mb-2.5">
+                            <span>✦ Verified Indian Shopping Directory</span>
+                        </div>
+                        <h2 class="font-serif text-3xl sm:text-4xl lg:text-[2.6rem] font-extrabold text-obsidian-950 tracking-tight leading-tight">
+                            Curated Product Catalogue
+                        </h2>
+                        <p class="text-sm sm:text-base text-zinc-600 mt-1.5 max-w-2xl">
+                            Browse handpicked deals across Amazon India, Meesho, Myntra &amp; Flipkart. Filter by category, compare verified prices, or sort by budget.
+                        </p>
+                    </div>
+
+                    <div class="flex items-center gap-2.5 self-start lg:self-auto">
+                        <button
+                            type="button"
+                            onclick="openOwnerModal()"
+                            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 text-gold-400 text-xs sm:text-sm font-extrabold shadow-sm transition"
+                        >
+                            <span>+ Add / Manage Deals</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-zinc-50 border border-zinc-200/90 rounded-3xl p-4 sm:p-6 mb-7 shadow-luxe space-y-5">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-center">
+                        <div class="lg:col-span-8 relative">
+                            <span class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-obsidian-950">
+                                <svg class="w-5 h-5 text-gold-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z" />
+                                </svg>
+                            </span>
+                            <input
+                                type="text"
+                                id="catalogue-search-input"
+                                oninput="handleSearchInput(this.value, false)"
+                                placeholder="Smart Search: Type product name, keywords, category, Amazon, Meesho..."
+                                aria-label="Smart search products"
+                                class="w-full pl-12 pr-24 py-3.5 bg-white text-sm sm:text-base font-medium text-obsidian-950 placeholder-zinc-400 rounded-2xl border-2 border-zinc-200 focus:border-gold-400 focus:ring-4 focus:ring-gold-400/20 outline-none shadow-sm transition-all"
+                            />
+                            <button
+                                type="button"
+                                id="catalogue-clear-search"
+                                onclick="clearSearch()"
+                                aria-label="Clear search query"
+                                class="hidden absolute inset-y-2 right-2 px-3 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 text-gold-400 text-xs font-extrabold items-center gap-1 shadow-sm transition"
+                            >
+                                <span>✕ Clear</span>
+                            </button>
+                        </div>
+
+                        <div class="lg:col-span-4">
+                            <div class="relative">
+                                <label for="sort-filter" class="block text-[10px] font-extrabold uppercase tracking-wider text-zinc-500 mb-1 ml-1">Sort Results By</label>
+                                <select
+                                    id="sort-filter"
+                                    onchange="applyFilters(false)"
+                                    class="w-full px-4 py-3 rounded-2xl bg-white border-2 border-zinc-200 text-sm font-extrabold text-obsidian-950 focus:border-gold-400 focus:ring-4 focus:ring-gold-400/20 outline-none shadow-sm transition cursor-pointer"
+                                >
+                                    <option value="recommended">Sort: Recommended</option>
+                                    <option value="price-asc">Price: Low to High</option>
+                                    <option value="price-desc">Price: High to Low</option>
+                                    <option value="newest">Newest Products</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-zinc-200/80">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-zinc-500">1. Filter by Category</span>
+                            <button
+                                type="button"
+                                onclick="toggleMobileFilterDrawer()"
+                                class="sm:hidden inline-flex items-center gap-1.5 text-xs font-extrabold text-obsidian-950 bg-gold-400/25 border border-gold-400/50 px-3 py-1 rounded-lg"
+                            >
+                                <span id="mobile-filter-toggle-label">Platform &amp; Price Filters ▾</span>
+                            </button>
+                        </div>
+                        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="catalogue-category-pills"></div>
+                    </div>
+
+                    <div id="platform-price-filter-panel" class="hidden sm:grid grid-cols-1 lg:grid-cols-12 gap-5 pt-4 border-t border-zinc-200/80">
+                        <div class="lg:col-span-5">
+                            <span class="block text-[11px] font-extrabold uppercase tracking-wider text-zinc-500 mb-2.5">2. Shopping Platform</span>
+                            <div class="flex flex-wrap items-center gap-2" id="platform-filter-pills">
+                                <button type="button" onclick="selectPlatformFilter('ALL', false)" data-platpill="ALL" class="plat-pill px-3.5 py-2 rounded-xl text-xs font-extrabold bg-obsidian-950 text-gold-400 border border-obsidian-950 shadow-sm transition">
+                                    All Platforms
+                                </button>
+                                <button type="button" onclick="selectPlatformFilter('Meesho', false)" data-platpill="Meesho" class="plat-pill px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-zinc-700 border border-zinc-200 hover:border-obsidian-950 transition">
+                                    🛍️ Meesho
+                                </button>
+                                <button type="button" onclick="selectPlatformFilter('Amazon India', false)" data-platpill="Amazon India" class="plat-pill px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-zinc-700 border border-zinc-200 hover:border-obsidian-950 transition">
+                                    🛒 Amazon India
+                                </button>
+                                <button type="button" onclick="selectPlatformFilter('OTHERS', false)" data-platpill="OTHERS" class="plat-pill px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-zinc-700 border border-zinc-200 hover:border-obsidian-950 transition">
+                                    ✨ Other Platforms
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-7">
+                            <span class="block text-[11px] font-extrabold uppercase tracking-wider text-zinc-500 mb-2.5">3. Price Budget (INR)</span>
+                            <div class="flex flex-wrap items-center gap-2" id="price-filter-pills">
+                                <button type="button" onclick="selectPriceFilter('ALL', false)" data-pricepill="ALL" class="price-pill px-3.5 py-2 rounded-xl text-xs font-extrabold bg-obsidian-950 text-gold-400 border border-obsidian-950 shadow-sm transition">
+                                    All Prices
+                                </button>
+                                <button type="button" onclick="selectPriceFilter('UNDER_299', false)" data-pricepill="UNDER_299" class="price-pill px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-zinc-700 border border-zinc-200 hover:border-obsidian-950 transition">
+                                    Below ₹299
+                                </button>
+                                <button type="button" onclick="selectPriceFilter('300_499', false)" data-pricepill="300_499" class="price-pill px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-zinc-700 border border-zinc-200 hover:border-obsidian-950 transition">
+                                    ₹300–₹499
+                                </button>
+                                <button type="button" onclick="selectPriceFilter('500_999', false)" data-pricepill="500_999" class="price-pill px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-zinc-700 border border-zinc-200 hover:border-obsidian-950 transition">
+                                    ₹500–₹999
+                                </button>
+                                <button type="button" onclick="selectPriceFilter('1000_PLUS', false)" data-pricepill="1000_PLUS" class="price-pill px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-zinc-700 border border-zinc-200 hover:border-obsidian-950 transition">
+                                    ₹1,000 and above
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-6 bg-zinc-50/70 border border-zinc-200/70 rounded-2xl px-4 py-3">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <span class="inline-flex items-center gap-2 text-sm font-extrabold text-obsidian-950">
+                            <span class="w-2.5 h-2.5 rounded-full bg-gold-400"></span>
+                            <span id="catalogue-count-label">Showing 0 matching products</span>
+                        </span>
+                        <div id="active-filter-chips" class="flex flex-wrap items-center gap-1.5"></div>
+                    </div>
+
+                    <button
+                        type="button"
+                        id="catalogue-reset-btn"
+                        onclick="resetAllFilters(false)"
+                        class="hidden inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 text-gold-400 text-xs font-extrabold shadow-sm transition"
+                    >
+                        <span>✕ Clear All Filters</span>
+                    </button>
+                </div>
+
+                <div id="catalogue-products-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-6"></div>
+            </div>
+        </section>
+
+        <!-- 6. TRENDING PRODUCTS SECTION -->
+        <section id="trending-products" class="py-14 sm:py-20 bg-[#FAFAFA] reveal-up">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-widest text-gold-600 mb-1">
+                            <span>🔥 Viral &amp; High Demand</span>
+                        </span>
+                        <h2 class="font-serif text-3xl sm:text-4xl font-extrabold text-obsidian-950 tracking-tight">Trending Products</h2>
+                    </div>
+
+                    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                        <button type="button" onclick="setTrendingTab('ALL')" data-ttab="ALL" class="trending-tab px-4 py-2 rounded-full text-xs font-bold bg-obsidian-950 text-gold-400 shrink-0 transition">All Trending</button>
+                        <button type="button" onclick="setTrendingTab('Fashion')" data-ttab="Fashion" class="trending-tab px-4 py-2 rounded-full text-xs font-bold bg-white text-gray-700 border border-gray-200 hover:border-obsidian-950 shrink-0 transition">Fashion</button>
+                        <button type="button" onclick="setTrendingTab('Beauty & Skincare')" data-ttab="Beauty & Skincare" class="trending-tab px-4 py-2 rounded-full text-xs font-bold bg-white text-gray-700 border border-gray-200 hover:border-obsidian-950 shrink-0 transition">Beauty</button>
+                        <button type="button" onclick="setTrendingTab('Electronics & Gadgets')" data-ttab="Electronics & Gadgets" class="trending-tab px-4 py-2 rounded-full text-xs font-bold bg-white text-gray-700 border border-gray-200 hover:border-obsidian-950 shrink-0 transition">Electronics</button>
+                        <button type="button" onclick="setTrendingTab('Home & Kitchen')" data-ttab="Home & Kitchen" class="trending-tab px-4 py-2 rounded-full text-xs font-bold bg-white text-gray-700 border border-gray-200 hover:border-obsidian-950 shrink-0 transition">Home &amp; Kitchen</button>
+                    </div>
+                </div>
+
+                <div id="trending-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-6"></div>
+            </div>
+        </section>
+
+        <!-- 7. BEST DEALS SECTION -->
+        <section id="platform-best-deals" class="py-14 sm:py-20 bg-obsidian-950 text-white relative overflow-hidden reveal-up">
+            <div class="pointer-events-none absolute inset-0 opacity-20" style="background-image: radial-gradient(circle at 20% 20%, #F5C518 0%, transparent 40%), radial-gradient(circle at 80% 80%, #D4AF37 0%, transparent 40%);"></div>
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                <div class="flex flex-col lg:flex-row lg:items-end justify-between mb-10 gap-5">
+                    <div>
+                        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold-400/15 border border-gold-400/40 text-gold-300 text-xs font-extrabold uppercase tracking-wider mb-3">
+                            ⚡ Multi-Platform Deal Hub
+                        </span>
+                        <h2 class="font-serif text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+                            Best Deals Across <span class="gold-gradient-text">Amazon India &amp; Meesho</span>
+                        </h2>
+                        <p class="text-sm sm:text-base text-gray-300 mt-2 max-w-2xl">
+                            Switch between India's top shopping marketplaces to compare handpicked offers and open official product pages directly.
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2 bg-white/5 p-1.5 rounded-2xl border border-white/10">
+                        <button type="button" onclick="setBestDealsPlatform('ALL')" data-bdplat="ALL" class="bd-plat-tab px-4 py-2 rounded-xl text-xs font-extrabold bg-gold-400 text-obsidian-950 transition">All Platforms</button>
+                        <button type="button" onclick="setBestDealsPlatform('Amazon India')" data-bdplat="Amazon India" class="bd-plat-tab px-4 py-2 rounded-xl text-xs font-bold text-gray-300 hover:text-white transition">Amazon India</button>
+                        <button type="button" onclick="setBestDealsPlatform('Meesho')" data-bdplat="Meesho" class="bd-plat-tab px-4 py-2 rounded-xl text-xs font-bold text-gray-300 hover:text-white transition">Meesho</button>
+                        <button type="button" onclick="setBestDealsPlatform('OTHERS')" data-bdplat="OTHERS" class="bd-plat-tab px-4 py-2 rounded-xl text-xs font-bold text-gray-300 hover:text-white transition">Myntra &amp; Flipkart</button>
+                    </div>
+                </div>
+
+                <div id="platform-deals-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-6"></div>
+            </div>
+        </section>
+
+        <!-- 8. TODAY'S BEST DEALS SECTION -->
+        <section id="todays-best-deals" class="py-14 sm:py-20 bg-white border-b border-gray-100 reveal-up">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-9 gap-3">
+                    <div>
+                        <span class="text-xs font-extrabold uppercase tracking-widest text-gold-600">Daily Value Drops</span>
+                        <h2 class="font-serif text-3xl sm:text-4xl font-extrabold text-obsidian-950 tracking-tight mt-1">Today's Best Deals</h2>
+                        <p class="text-sm text-gray-500 mt-1">Verified everyday steals with transparent pricing and zero inflated claims.</p>
+                    </div>
+                    <button type="button" onclick="selectNavCategory('Best Deals', true)" class="text-sm font-extrabold text-obsidian-950 hover:text-gold-600 inline-flex items-center gap-1.5 transition self-start sm:self-auto">
+                        View All Best Deals <span>→</span>
+                    </button>
+                </div>
+
+                <div id="todays-deals-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-6"></div>
+            </div>
+        </section>
+
+        <!-- 9. MOST POPULAR PRODUCTS SECTION -->
+        <section id="most-popular-products" class="py-14 sm:py-20 bg-[#FAFAFA] border-b border-gray-100 reveal-up">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-9 gap-3">
+                    <div>
+                        <span class="text-xs font-extrabold uppercase tracking-widest text-gold-600">Everyday Essentials</span>
+                        <h2 class="font-serif text-3xl sm:text-4xl font-extrabold text-obsidian-950 tracking-tight mt-1">Most Popular Products</h2>
+                        <p class="text-sm text-gray-500 mt-1">Crowd-favorite wardrobe staples, skincare picks, and smart desk upgrades.</p>
+                    </div>
+                    <button type="button" onclick="selectNavCategory('Trending Products', true)" class="text-sm font-extrabold text-obsidian-950 hover:text-gold-600 inline-flex items-center gap-1.5 transition self-start sm:self-auto">
+                        Explore Popular Picks <span>→</span>
+                    </button>
+                </div>
+
+                <div id="popular-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-6"></div>
+            </div>
+        </section>
+
+        <!-- 10. NEW ARRIVALS SECTION -->
+        <section id="new-arrivals" class="py-14 sm:py-20 bg-white border-b border-gray-100 reveal-up">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-9 gap-3">
+                    <div>
+                        <span class="text-xs font-extrabold uppercase tracking-widest text-gold-600">Just Added</span>
+                        <h2 class="font-serif text-3xl sm:text-4xl font-extrabold text-obsidian-950 tracking-tight mt-1">New Arrivals</h2>
+                        <p class="text-sm text-gray-500 mt-1">Freshly curated listings added to the DEAL HUNTER INDIA catalog.</p>
+                    </div>
+                    <button type="button" onclick="openOwnerModal()" class="text-xs font-bold px-4 py-2.5 rounded-xl border border-gray-300 bg-gray-50 hover:border-obsidian-950 text-obsidian-950 transition self-start sm:self-auto">
+                        + Add New Deal (Owner)
+                    </button>
+                </div>
+
+                <div id="new-arrivals-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-6"></div>
+            </div>
+        </section>
+
+        <!-- 11. WHY SHOP WITH US? -->
+        <section class="py-14 sm:py-20 bg-[#FAFAFA] border-b border-gray-200/70 reveal-up">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-2xl mx-auto mb-12">
+                    <span class="text-xs font-extrabold uppercase tracking-widest text-gold-600">The Deal Hunter Standard</span>
+                    <h2 class="font-serif text-3xl sm:text-4xl font-extrabold text-obsidian-950 mt-1">Why Shop With Us?</h2>
+                    <p class="text-sm sm:text-base text-gray-600 mt-2">
+                        We built DEAL HUNTER INDIA to make online shopping simpler, safer, and genuinely budget-friendly.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="bg-white p-6 sm:p-7 rounded-2xl border border-gray-200/80 shadow-luxe hover:border-gold-400 transition-all">
+                        <div class="w-12 h-12 rounded-xl bg-obsidian-950 text-gold-400 flex items-center justify-center mb-5">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </div>
+                        <h3 class="font-extrabold text-lg text-obsidian-950 mb-2">Verified Prices Only</h3>
+                        <p class="text-sm text-gray-600 leading-relaxed">
+                            No fake discounts or inflated MRPs. Strikethrough prices and percentage savings appear only when verified.
+                        </p>
+                    </div>
+
+                    <div class="bg-white p-6 sm:p-7 rounded-2xl border border-gray-200/80 shadow-luxe hover:border-gold-400 transition-all">
+                        <div class="w-12 h-12 rounded-xl bg-obsidian-950 text-gold-400 flex items-center justify-center mb-5">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                            </svg>
+                        </div>
+                        <h3 class="font-extrabold text-lg text-obsidian-950 mb-2">Official Store Checkout</h3>
+                        <p class="text-sm text-gray-600 leading-relaxed">
+                            Every BUY NOW button redirects directly to Amazon India, Meesho, Myntra, or Flipkart for secure payment &amp; delivery.
+                        </p>
+                    </div>
+
+                    <div class="bg-white p-6 sm:p-7 rounded-2xl border border-gray-200/80 shadow-luxe hover:border-gold-400 transition-all">
+                        <div class="w-12 h-12 rounded-xl bg-obsidian-950 text-gold-400 flex items-center justify-center mb-5">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                            </svg>
+                        </div>
+                        <h3 class="font-extrabold text-lg text-obsidian-950 mb-2">Handpicked Everyday Finds</h3>
+                        <p class="text-sm text-gray-600 leading-relaxed">
+                            From viral Meesho ethnic wear to Amazon India gadgets and skincare essentials, we filter out clutter for you.
+                        </p>
+                    </div>
+
+                    <div class="bg-white p-6 sm:p-7 rounded-2xl border border-gray-200/80 shadow-luxe hover:border-gold-400 transition-all">
+                        <div class="w-12 h-12 rounded-xl bg-obsidian-950 text-gold-400 flex items-center justify-center mb-5">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                            </svg>
+                        </div>
+                        <h3 class="font-extrabold text-lg text-obsidian-950 mb-2">Zero Account Required</h3>
+                        <p class="text-sm text-gray-600 leading-relaxed">
+                            No mandatory sign-ups, no paywalls, and fast mobile performance across Android, iPhone, tablet, and desktop.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 12. FOLLOW US ON INSTAGRAM LOOKBOOK SECTION -->
+        <section class="py-14 sm:py-20 bg-white reveal-up">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-9 gap-4">
+                    <div>
+                        <span class="text-xs font-extrabold uppercase tracking-widest text-gold-600">Social Community</span>
+                        <h2 class="font-serif text-3xl sm:text-4xl font-extrabold text-obsidian-950 mt-1">Follow Us on Instagram</h2>
+                        <p class="text-sm text-gray-500 mt-1">Daily reels, outfit finds, budget home upgrades &amp; flash deal stories at <strong class="text-obsidian-950">@dealhunterindia</strong></p>
+                    </div>
+                    <a
+                        href="https://www.instagram.com/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 text-gold-400 font-bold text-xs sm:text-sm shadow-md transition self-start sm:self-auto"
+                    >
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                        </svg>
+                        <span>Follow @dealhunterindia</span>
+                    </a>
+                </div>
+
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-5">
+                    <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" class="group relative aspect-square rounded-2xl overflow-hidden bg-gray-100 border border-gray-200">
+                        <img src="https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=700&q=80" alt="Ethnic Fashion Finds" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                        <div class="absolute inset-0 bg-gradient-to-t from-obsidian-950/85 via-obsidian-950/20 to-transparent opacity-90 flex flex-col justify-end p-4">
+                            <span class="text-gold-400 text-[11px] font-bold uppercase">Fashion Lookbook</span>
+                            <p class="text-white text-xs sm:text-sm font-bold">Festive &amp; Ethnic Kurtas</p>
+                        </div>
+                    </a>
+
+                    <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" class="group relative aspect-square rounded-2xl overflow-hidden bg-gray-100 border border-gray-200">
+                        <img src="https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=700&q=80" alt="Skincare & Beauty Essentials" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                        <div class="absolute inset-0 bg-gradient-to-t from-obsidian-950/85 via-obsidian-950/20 to-transparent opacity-90 flex flex-col justify-end p-4">
+                            <span class="text-gold-400 text-[11px] font-bold uppercase">Beauty Edit</span>
+                            <p class="text-white text-xs sm:text-sm font-bold">Everyday Skincare Picks</p>
+                        </div>
+                    </a>
+
+                    <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" class="group relative aspect-square rounded-2xl overflow-hidden bg-gray-100 border border-gray-200">
+                        <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=700&q=80" alt="Audio & Smart Gadgets" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                        <div class="absolute inset-0 bg-gradient-to-t from-obsidian-950/85 via-obsidian-950/20 to-transparent opacity-90 flex flex-col justify-end p-4">
+                            <span class="text-gold-400 text-[11px] font-bold uppercase">Tech &amp; Audio</span>
+                            <p class="text-white text-xs sm:text-sm font-bold">Smart Desk &amp; Audio Finds</p>
+                        </div>
+                    </a>
+
+                    <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" class="group relative aspect-square rounded-2xl overflow-hidden bg-gray-100 border border-gray-200">
+                        <img src="https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=700&q=80" alt="Modern Kitchen Organizers" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                        <div class="absolute inset-0 bg-gradient-to-t from-obsidian-950/85 via-obsidian-950/20 to-transparent opacity-90 flex flex-col justify-end p-4">
+                            <span class="text-gold-400 text-[11px] font-bold uppercase">Home Aesthetic</span>
+                            <p class="text-white text-xs sm:text-sm font-bold">Smart Kitchen Upgrades</p>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- 13. NEWSLETTER SUBSCRIPTION BANNER -->
+        <section class="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 bg-[#FAFAFA]">
+            <div class="max-w-5xl mx-auto rounded-3xl bg-obsidian-950 border border-gold-400/35 p-7 sm:p-12 text-center relative overflow-hidden shadow-2xl">
+                <div class="pointer-events-none absolute -top-24 -left-24 w-72 h-72 rounded-full bg-gold-400/15 blur-3xl"></div>
+                <div class="relative z-10 max-w-2xl mx-auto">
+                    <span class="inline-block px-3.5 py-1 rounded-full bg-gold-400/15 border border-gold-400/35 text-gold-300 text-xs font-extrabold uppercase tracking-wider mb-4">
+                        Daily Deal Alerts
+                    </span>
+                    <h2 class="font-serif text-2xl sm:text-4xl font-extrabold text-white mb-3">
+                        Get Curated Deals Straight to Your Inbox
+                    </h2>
+                    <p class="text-gray-300 text-sm sm:text-base mb-7">
+                        Receive handpicked Amazon India, Meesho &amp; festive sale highlights. No spam—unsubscribe anytime.
+                    </p>
+
+                    <form id="newsletter-form" onsubmit="handleNewsletterSubmit(event)" class="flex flex-col sm:flex-row gap-3 max-w-lg mx-auto">
+                        <input
+                            type="email"
+                            id="newsletter-email"
+                            required
+                            placeholder="Enter your email address"
+                            aria-label="Email address for deal alerts"
+                            class="flex-1 px-4 py-3.5 rounded-xl bg-white/10 border border-white/20 text-white placeholder-gray-400 text-sm focus:bg-white/15 focus:border-gold-400 outline-none"
+                        />
+                        <button
+                            type="submit"
+                            id="newsletter-submit-btn"
+                            class="px-7 py-3.5 rounded-xl bg-gold-400 hover:bg-gold-300 text-obsidian-950 font-extrabold text-sm shadow-gold-glow transition shrink-0"
+                        >
+                            Subscribe Free
+                        </button>
+                    </form>
+                    <p id="newsletter-feedback" class="hidden mt-3 text-sm font-semibold"></p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- DEDICATED LEGAL & INFO PAGES VIEW -->
+    <section id="info-page-view" class="hidden flex-1 py-12 sm:py-16 bg-white">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <button type="button" onclick="navigateTo('home')" class="inline-flex items-center gap-2 text-sm font-extrabold text-obsidian-950 hover:text-gold-600 mb-6 transition">
+                <span>← Back to All Deals</span>
+            </button>
+            <div id="info-page-content" class="bg-gray-50 border border-gray-200/90 rounded-2xl p-6 sm:p-10 shadow-sm"></div>
+        </div>
+    </section>
+
+    <!-- 14. PROFESSIONAL FOOTER -->
+    <footer class="bg-obsidian-950 text-gray-300 border-t border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+                <div>
+                    <div class="flex items-center gap-2.5 mb-4">
+                        <div class="w-9 h-9 rounded-lg bg-obsidian-800 border border-gold-400/50 flex items-center justify-center">
+                            <svg class="w-5 h-5 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l2-9 5 4 2-6 2 6 5-4 2 9H3z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 20h16" />
+                            </svg>
+                        </div>
+                        <span class="font-extrabold text-lg text-white tracking-tight">DEAL HUNTER <span class="text-gold-400">INDIA</span></span>
+                    </div>
+                    <p class="text-sm text-gray-400 leading-relaxed mb-4">
+                        Your trusted Indian shopping companion for discovering trending products, budget-friendly lifestyle finds, and verified discounts across leading marketplaces.
+                    </p>
+                    <p class="text-xs text-gray-500 font-medium">
+                        Designed for smart shoppers across India 🇮🇳
+                    </p>
+                </div>
+
+                <div>
+                    <h3 class="text-white font-bold text-xs uppercase tracking-widest mb-4">Shop Categories</h3>
+                    <ul class="space-y-2.5 text-sm text-gray-400">
+                        <li><button type="button" onclick="selectNavCategory(&quot;Women's Fashion&quot;, true)" class="hover:text-gold-400 transition">Women's Fashion</button></li>
+                        <li><button type="button" onclick="selectNavCategory(&quot;Men's Fashion&quot;, true)" class="hover:text-gold-400 transition">Men's Fashion</button></li>
+                        <li><button type="button" onclick="selectNavCategory('Beauty & Skincare', true)" class="hover:text-gold-400 transition">Beauty &amp; Skincare</button></li>
+                        <li><button type="button" onclick="selectNavCategory('Home & Kitchen', true)" class="hover:text-gold-400 transition">Home &amp; Kitchen</button></li>
+                        <li><button type="button" onclick="selectNavCategory('Electronics & Gadgets', true)" class="hover:text-gold-400 transition">Electronics &amp; Gadgets</button></li>
+                        <li><button type="button" onclick="selectNavCategory('Accessories', true)" class="hover:text-gold-400 transition">Accessories</button></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 class="text-white font-bold text-xs uppercase tracking-widest mb-4">Information &amp; Legal</h3>
+                    <ul class="space-y-2.5 text-sm text-gray-400">
+                        <li><button type="button" onclick="navigateTo('about')" class="hover:text-gold-400 transition">About Us</button></li>
+                        <li><button type="button" onclick="navigateTo('contact')" class="hover:text-gold-400 transition">Contact Us</button></li>
+                        <li><button type="button" onclick="navigateTo('disclosure')" class="hover:text-gold-400 transition">Affiliate Disclosure</button></li>
+                        <li><button type="button" onclick="navigateTo('privacy')" class="hover:text-gold-400 transition">Privacy Policy</button></li>
+                        <li><button type="button" onclick="navigateTo('terms')" class="hover:text-gold-400 transition">Terms &amp; Conditions</button></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 class="text-white font-bold text-xs uppercase tracking-widest mb-4">Affiliate Transparency</h3>
+                    <p class="text-xs text-gray-400 leading-relaxed mb-4">
+                        DEAL HUNTER INDIA participates in authorized affiliate marketing programs including Amazon Associates India, Meesho Affiliate, and partner networks. Purchases made via our links may earn us a small commission at no additional cost to you.
+                    </p>
+                    <a href="#owner-modal" onclick="openOwnerModal(); return false;" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-gold-400/40 text-gold-400 text-xs font-bold transition">
+                        ⚙️ Open Full Admin Command Center ↗
+                    </a>
+                </div>
+            </div>
+
+            <div class="mt-12 pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-500">
+                <p>© <span id="current-year">2026</span> DEAL HUNTER INDIA. All rights reserved.</p>
+                <p>Product prices &amp; availability are subject to change on merchant platforms.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- OWNER DEAL MANAGER MODAL -->
+    <div id="owner-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm overflow-y-auto p-4 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="owner-modal-heading">
+        <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-2xl border border-gray-200 overflow-hidden my-6">
+            <div class="bg-obsidian-950 text-white px-6 py-4 flex items-center justify-between border-b border-gold-400/30">
+                <div>
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-gold-400">Website Owner Quick Manager</span>
+                    <h2 id="owner-modal-heading" class="text-lg sm:text-xl font-extrabold">Manage Affiliate Products &amp; Analytics</h2>
+                </div>
+                <div class="flex items-center gap-2">
+                    <a href="#owner-modal" onclick="openOwnerModal(); return false;" class="px-3 py-1.5 rounded-lg bg-gold-400 text-obsidian-950 text-xs font-extrabold hover:bg-gold-300 transition">Full Admin Dashboard ↗</a>
+                    <button type="button" onclick="closeOwnerModal()" aria-label="Close Modal" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white transition">✕</button>
+                </div>
+            </div>
+
+            <div class="p-6 space-y-6 max-h-[82vh] overflow-y-auto">
+                <div id="supabase-auth-box" class="p-4 rounded-2xl bg-zinc-900 text-white border border-gold-400/35">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <span class="text-[10px] font-extrabold uppercase tracking-widest text-gold-400">Supabase Security &amp; RLS Status</span>
+                            <p id="admin-auth-status" class="text-xs sm:text-sm text-gray-300 mt-0.5">Checking database connection...</p>
+                        </div>
+                        <button type="button" id="admin-signout-btn" onclick="signOutAdmin()" class="hidden px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-gold-300 transition self-start sm:self-auto">
+                            Sign Out
+                        </button>
+                    </div>
+
+                    <form id="admin-login-form" onsubmit="handleAdminLogin(event)" class="hidden mt-4 pt-4 border-t border-white/10 grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                        <input type="email" id="admin-login-email" required placeholder="Admin Email" aria-label="Admin Email" class="sm:col-span-5 px-3.5 py-2 rounded-xl bg-white/10 border border-white/20 text-sm text-white placeholder-gray-400 focus:border-gold-400 outline-none" />
+                        <input type="password" id="admin-login-password" required placeholder="Admin Password" aria-label="Admin Password" class="sm:col-span-4 px-3.5 py-2 rounded-xl bg-white/10 border border-white/20 text-sm text-white placeholder-gray-400 focus:border-gold-400 outline-none" />
+                        <button type="submit" class="sm:col-span-3 px-4 py-2 rounded-xl bg-gold-400 hover:bg-gold-300 text-obsidian-950 font-extrabold text-xs sm:text-sm transition">
+                            Admin Sign In
+                        </button>
+                    </form>
+                </div>
+
+                <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 leading-relaxed">
+                    <strong>Affiliate Compliance &amp; Truth Policy:</strong> Paste your authorized HTTPS affiliate URL from an approved merchant partner (Amazon India, Meesho, Myntra, Flipkart, Ajio, Nykaa, Tata CLiQ, Croma, Reliance Digital) and uncheck <em>"Mark as Demonstration / Sample"</em> once real product details are entered.
+                </div>
+
+                <form id="product-crud-form" onsubmit="saveProductFromForm(event)" class="bg-gray-50 p-5 rounded-2xl border border-gray-200 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 id="crud-form-title" class="font-extrabold text-base text-obsidian-950">Add New Product Deal</h3>
+                        <button type="button" id="cancel-edit-btn" onclick="resetCrudForm()" class="hidden text-xs font-bold text-gray-500 hover:text-obsidian-950 underline">Cancel Edit</button>
+                    </div>
+                    <input type="hidden" id="edit-product-id" value="" />
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="prod-name" class="block text-xs font-bold text-gray-700 mb-1">Product Name *</label>
+                            <input type="text" id="prod-name" required placeholder="e.g. Women's Printed Cotton Anarkali Kurta Set" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:border-gold-400 outline-none" />
+                        </div>
+                        <div>
+                            <label for="prod-platform" class="block text-xs font-bold text-gray-700 mb-1">Shopping Platform *</label>
+                            <select id="prod-platform" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm bg-white focus:border-gold-400 outline-none">
+                                <option value="Amazon India">Amazon India</option>
+                                <option value="Meesho">Meesho</option>
+                                <option value="Myntra">Myntra</option>
+                                <option value="Flipkart">Flipkart</option>
+                                <option value="Ajio">Ajio</option>
+                                <option value="Nykaa">Nykaa</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="prod-category" class="block text-xs font-bold text-gray-700 mb-1">Category *</label>
+                            <select id="prod-category" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm bg-white focus:border-gold-400 outline-none">
+                                <option value="Women's Fashion">Women's Fashion</option>
+                                <option value="Men's Fashion">Men's Fashion</option>
+                                <option value="Beauty & Skincare">Beauty &amp; Skincare</option>
+                                <option value="Home & Kitchen">Home &amp; Kitchen</option>
+                                <option value="Electronics & Gadgets">Electronics &amp; Gadgets</option>
+                                <option value="Accessories">Accessories</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="prod-url" class="block text-xs font-bold text-gray-700 mb-1">Authorized Affiliate URL <span class="text-gray-400 font-normal">(HTTPS approved domain)</span></label>
+                            <input type="url" id="prod-url" placeholder="https://www.amazon.in/... or https://www.meesho.com/..." class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:border-gold-400 outline-none" />
+                        </div>
+
+                        <div>
+                            <label for="prod-price" class="block text-xs font-bold text-gray-700 mb-1">Verified Current Price (₹ INR) *</label>
+                            <input type="number" id="prod-price" required min="1" step="1" placeholder="e.g. 549" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:border-gold-400 outline-none" />
+                        </div>
+
+                        <div>
+                            <label for="prod-original-price" class="block text-xs font-bold text-gray-700 mb-1">Verified Original Price (₹ INR) <span class="text-gray-400 font-normal">(Optional)</span></label>
+                            <input type="number" id="prod-original-price" min="1" step="1" placeholder="Leave blank if unverified" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:border-gold-400 outline-none" />
+                        </div>
+
+                        <div class="sm:col-span-2">
+                            <label for="prod-image-file" class="block text-xs font-bold text-gray-700 mb-1">Upload Product Image *</label>
+                            <input type="file" id="prod-image-file" accept="image/jpeg,image/png,image/webp,image/gif" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 bg-white text-sm focus:border-gold-400 outline-none" />
+                            <p class="mt-1 text-[11px] text-gray-500">Choose an image from your device. JPG, PNG, WEBP or GIF. The image is resized and saved with this browser catalogue.</p>
+                            <div id="prod-image-preview-wrap" class="hidden mt-3 flex items-center gap-3">
+                                <img id="prod-image-preview" alt="Product image preview" class="w-24 h-24 object-contain rounded-xl border border-gray-200 bg-white" />
+                                <button type="button" onclick="clearProductImage()" class="text-xs font-bold text-red-600 underline">Remove image</button>
+                                <span id="prod-image-status" class="text-xs text-gray-500"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-5 pt-1">
+                        <label class="inline-flex items-center gap-2 text-xs font-semibold text-gray-700 cursor-pointer">
+                            <input type="checkbox" id="prod-trending" class="rounded text-gold-500 focus:ring-gold-400" checked />
+                            Trending Products
+                        </label>
+                        <label class="inline-flex items-center gap-2 text-xs font-semibold text-gray-700 cursor-pointer">
+                            <input type="checkbox" id="prod-bestdeal" class="rounded text-gold-500 focus:ring-gold-400" checked />
+                            Best Deals
+                        </label>
+                        <label class="inline-flex items-center gap-2 text-xs font-semibold text-gray-700 cursor-pointer">
+                            <input type="checkbox" id="prod-popular" class="rounded text-gold-500 focus:ring-gold-400" checked />
+                            Most Popular
+                        </label>
+                        <label class="inline-flex items-center gap-2 text-xs font-semibold text-gray-700 cursor-pointer">
+                            <input type="checkbox" id="prod-recent" class="rounded text-gold-500 focus:ring-gold-400" checked />
+                            New Arrival
+                        </label>
+                        <label class="inline-flex items-center gap-2 text-xs font-semibold text-amber-800 cursor-pointer">
+                            <input type="checkbox" id="prod-placeholder" class="rounded text-amber-600 focus:ring-amber-500" />
+                            Mark as Demonstration / Sample
+                        </label>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                        <button type="submit" id="save-product-submit-btn" class="px-6 py-2.5 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 text-gold-400 font-bold text-sm transition">
+                            Save Product Deal
+                        </button>
+                        <button type="button" onclick="restoreDefaultCatalog()" class="text-xs font-semibold text-red-600 hover:underline">
+                            Reset Local Catalog to Sample Data
+                        </button>
+                    </div>
+                </form>
+
+                <div>
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                        <h3 class="font-extrabold text-base text-obsidian-950">Manage Listed Products (<span id="admin-product-count">0</span>)</h3>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="exportCatalogJSON()" class="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-xs font-bold text-gray-800">Export JSON</button>
+                            <label class="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-xs font-bold text-gray-800 cursor-pointer">
+                                Import JSON
+                                <input type="file" accept=".json" onchange="importCatalogJSON(event)" class="hidden" />
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="border border-gray-200 rounded-xl overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-gray-100 text-gray-700 uppercase font-bold">
+                                <tr>
+                                    <th class="py-3 px-3">Product</th>
+                                    <th class="py-3 px-3">Platform</th>
+                                    <th class="py-3 px-3">Price</th>
+                                    <th class="py-3 px-3 text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-products-tbody" class="divide-y divide-gray-200 bg-white"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="admin-clicks-panel" class="hidden bg-gray-50 p-5 rounded-2xl border border-gray-200">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="font-extrabold text-base text-obsidian-950">Recent Affiliate Link Clicks (Supabase)</h3>
+                        <span id="total-clicks-badge" class="px-2.5 py-1 rounded-full bg-obsidian-950 text-gold-400 text-xs font-bold">0 Clicks</span>
+                    </div>
+                    <div id="recent-clicks-list" class="text-xs text-gray-600 space-y-1.5 max-h-40 overflow-y-auto"></div>
+                </div>
+
+                <div class="bg-gray-50 p-5 rounded-2xl border border-gray-200">
+                    <h3 class="font-extrabold text-base text-obsidian-950 mb-1">Google Analytics (GA4) Integration</h3>
+                    <p class="text-xs text-gray-600 mb-3">Enter your Google Analytics Measurement ID (e.g., <code class="bg-gray-200 px-1 rounded">G-XXXXXXXXXX</code>) to save to Supabase Settings &amp; inject gtag.js.</p>
+                    <div class="flex flex-col sm:flex-row gap-2.5">
+                        <input type="text" id="ga-id-input" placeholder="G-XXXXXXXXXX" aria-label="Google Analytics Measurement ID" class="flex-1 px-3.5 py-2 rounded-xl border border-gray-300 text-sm font-mono focus:border-gold-400 outline-none" />
+                        <button type="button" onclick="saveGoogleAnalyticsId()" class="px-5 py-2 rounded-xl bg-gold-400 hover:bg-gold-300 text-obsidian-950 font-bold text-sm transition">
+                            Save &amp; Activate GA4
+                        </button>
+                    </div>
+                    <p id="ga-status-msg" class="text-xs text-emerald-700 font-semibold mt-2 hidden"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast-notification" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-obsidian-950 text-white px-4 py-3.5 rounded-xl shadow-2xl border border-gold-400/50 flex items-center gap-3 text-sm font-semibold" role="status" aria-live="polite">
+        <span class="w-2.5 h-2.5 rounded-full bg-gold-400 shrink-0"></span>
+        <span id="toast-message">Action completed</span>
+    </div>
+
+    <script>
+
+/* DEAL HUNTER INDIA — complete local-first storefront.
+   Products and preferences stay in this browser (localStorage).
+   A real shared admin/database requires Supabase credentials + server-side policies. */
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const STORAGE_KEY = 'dhi_products_v1';
+  const money = (n) => new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(Number(n)||0);
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const safeUrl = (v) => { try { const u=new URL(v); return ['https:'].includes(u.protocol) ? u.href : ''; } catch { return ''; } };
+  const safeImage = (v) => (typeof v === 'string' && /^data:image\/(png|jpeg|webp|gif);base64,/i.test(v)) ? v : safeUrl(v);
+  let selectedProductImage = '';
+  const defaults = [
+    {id:'demo-1',name:'Everyday Minimal Sling Bag',platform:'Meesho',category:"Women's Fashion",price:299,originalPrice:599,image:'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=800&q=80',url:'https://www.meesho.com/',trending:true,bestDeal:true,popular:true,recent:true,demo:true},
+    {id:'demo-2',name:'Wireless Bluetooth Headphones',platform:'Amazon India',category:'Electronics & Gadgets',price:899,originalPrice:1499,image:'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80',url:'https://www.amazon.in/',trending:true,bestDeal:true,popular:true,recent:false,demo:true},
+    {id:'demo-3',name:'Daily Hydration Skincare Set',platform:'Myntra',category:'Beauty & Skincare',price:499,originalPrice:699,image:'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=800&q=80',url:'https://www.myntra.com/',trending:true,bestDeal:false,popular:false,recent:true,demo:true},
+    {id:'demo-4',name:'Kitchen Storage Organizer',platform:'Flipkart',category:'Home & Kitchen',price:399,originalPrice:599,image:'https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=800&q=80',url:'https://www.flipkart.com/',trending:false,bestDeal:true,popular:true,recent:true,demo:true},
+    {id:'demo-5',name:'Everyday Laptop Backpack',platform:'Amazon India',category:'Accessories',price:799,originalPrice:1299,image:'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=800&q=80',url:'https://www.amazon.in/',trending:true,bestDeal:true,popular:true,recent:true,demo:true,keywords:'bag backpack college office travel'},
+    {id:'demo-6',name:'Laptop Stand Adjustable',platform:'Flipkart',category:'Electronics & Gadgets',price:549,originalPrice:999,image:'https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?auto=format&fit=crop&w=800&q=80',url:'https://www.flipkart.com/',trending:true,bestDeal:true,popular:true,recent:true,demo:true,keywords:'laptop computer desk stand'},
+    {id:'demo-7',name:'Wireless Mouse',platform:'Amazon India',category:'Electronics & Gadgets',price:299,originalPrice:499,image:'https://images.unsplash.com/photo-1527814050087-3793815479db?auto=format&fit=crop&w=800&q=80',url:'https://www.amazon.in/',trending:false,bestDeal:true,popular:true,recent:true,demo:true,keywords:'mouse computer pc wireless'},
+    {id:'demo-8',name:'Smartphone Protective Case',platform:'Meesho',category:'Accessories',price:199,originalPrice:349,image:'https://images.unsplash.com/photo-1601593346740-925612772716?auto=format&fit=crop&w=800&q=80',url:'https://www.meesho.com/',trending:false,bestDeal:true,popular:true,recent:true,demo:true,keywords:'mobile phone cover case'},
+    {id:'demo-9',name:'Wireless Earbuds',platform:'Amazon India',category:'Electronics & Gadgets',price:699,originalPrice:1499,image:'https://images.unsplash.com/photo-1606220945770-b5b6c2c55bf1?auto=format&fit=crop&w=800&q=80',url:'https://www.amazon.in/',trending:true,bestDeal:true,popular:true,recent:true,demo:true,keywords:'earphones earbuds bluetooth audio'},
+    {id:'demo-10',name:'Classic Analog Wrist Watch',platform:'Myntra',category:'Accessories',price:899,originalPrice:1599,image:'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80',url:'https://www.myntra.com/',trending:true,bestDeal:false,popular:true,recent:false,demo:true,keywords:'watch wristwatch men women'},
+    {id:'demo-11',name:'Cotton Casual T-Shirt',platform:'Meesho',category:"Men's Fashion",price:249,originalPrice:499,image:'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80',url:'https://www.meesho.com/',trending:true,bestDeal:true,popular:true,recent:true,demo:true,keywords:'shirt tshirt clothing fashion'},
+    {id:'demo-12',name:'Skincare Face Moisturizer',platform:'Myntra',category:'Beauty & Skincare',price:349,originalPrice:499,image:'https://images.unsplash.com/photo-1556229010-6c3f2c9ca5f8?auto=format&fit=crop&w=800&q=80',url:'https://www.myntra.com/',trending:false,bestDeal:true,popular:true,recent:true,demo:true,keywords:'beauty skincare cream moisturizer'},
+    {id:'demo-13',name:'Reusable Water Bottle',platform:'Flipkart',category:'Home & Kitchen',price:199,originalPrice:299,image:'https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=800&q=80',url:'https://www.flipkart.com/',trending:false,bestDeal:true,popular:true,recent:true,demo:true,keywords:'bottle flask water kitchen'},
+    {id:'demo-14',name:'Desk Lamp LED',platform:'Amazon India',category:'Home & Kitchen',price:499,originalPrice:799,image:'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=800&q=80',url:'https://www.amazon.in/',trending:false,bestDeal:true,popular:true,recent:true,demo:true,keywords:'lamp light study desk'},
+    {id:'demo-15',name:'Portable Bluetooth Speaker',platform:'Flipkart',category:'Electronics & Gadgets',price:999,originalPrice:1699,image:'https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=800&q=80',url:'https://www.flipkart.com/',trending:true,bestDeal:true,popular:true,recent:true,demo:true,keywords:'speaker bluetooth music audio'}
+  ];
+  let products = loadProducts(), remoteProducts=[], category='ALL', platform='ALL', priceBand='ALL', query='', trendingTab='ALL', bestTab='ALL';
+  let remoteSearchTimer=null, remoteSearchSequence=0;
+  let adminMode=false;
+  // An empty array can be left behind by an earlier broken/empty catalogue. Seed it with sample cards.
+  function loadProducts(){ try { const x=JSON.parse(localStorage.getItem(STORAGE_KEY)); if(!Array.isArray(x)||!x.length)return defaults.slice(); const saved=new Map(x.map(p=>[String(p.id),p])); const seeded=defaults.map(p=>saved.has(String(p.id))?saved.get(String(p.id)):p); const extras=x.filter(p=>!defaults.some(d=>String(d.id)===String(p.id))); return seeded.concat(extras); } catch { return defaults.slice(); } }
+  function persist(){ try { localStorage.setItem(STORAGE_KEY,JSON.stringify(products)); return true; } catch { showToast('Browser storage is unavailable. Export your catalogue for backup.'); return false; } }
+  function showToast(msg){ const box=$('toast-notification'); if(!box){alert(msg);return;} $('toast-message').textContent=msg; box.classList.remove('hidden'); clearTimeout(showToast.timer); showToast.timer=setTimeout(()=>box.classList.add('hidden'),3200); }
+  function card(p){ const image=safeImage(p.image)||'https://placehold.co/600x600/f4f4f5/18181b?text=Deal+Hunter'; const href=safeUrl(p.url); const discount=p.originalPrice>p.price?Math.round((1-p.price/p.originalPrice)*100):0;
+    return `<article class="product-card bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-luxe-hover transition-all"><a href="${href||'#'}" ${href?'target="_blank" rel="noopener noreferrer"':'aria-disabled="true"'} onclick="${href?`trackAffiliateClick('${esc(p.id)}')`:'return false'}" class="block relative aspect-[4/4.5] bg-gray-100 overflow-hidden"><img src="${image}" alt="${esc(p.name)}" loading="lazy" class="product-card-img w-full h-full object-cover">${discount?`<span class="absolute top-2 left-2 bg-gold-400 text-obsidian-950 text-[10px] font-extrabold px-2 py-1 rounded-lg">${discount}% OFF*</span>`:''}${p.demo?'<span class="absolute top-2 right-2 bg-white/90 text-gray-700 text-[9px] font-bold px-2 py-1 rounded">SAMPLE</span>':''}</a><div class="p-3 sm:p-4"><p class="text-[10px] uppercase tracking-wider font-extrabold text-gold-700">${esc(p.platform)} · ${esc(p.category)}</p><h3 class="font-bold text-xs sm:text-sm text-obsidian-950 leading-snug mt-1 min-h-9">${esc(p.name)}</h3><div class="flex items-baseline gap-2 mt-2"><strong class="text-base">${money(p.price)}</strong>${p.originalPrice>p.price?`<del class="text-xs text-gray-400">${money(p.originalPrice)}</del>`:''}</div><a href="${href||'#'}" ${href?'target="_blank" rel="noopener noreferrer"':'aria-disabled="true"'} onclick="${href?`trackAffiliateClick('${esc(p.id)}')`:'return false'}" class="mt-3 block text-center rounded-xl bg-obsidian-950 text-gold-400 font-extrabold text-xs py-2.5 hover:bg-obsidian-800">${href?'VIEW DEAL ↗':'Link not added'}</a></div></article>`;
+  }
+  function matching(){ let a=products.concat(remoteProducts).slice(); if(category==='Best Deals')a=a.filter(p=>p.bestDeal); else if(category==='Fashion')a=a.filter(p=>/fashion/i.test(p.category)); else if(category!=='ALL')a=a.filter(p=>p.category===category); if(platform==='OTHERS')a=a.filter(p=>['Myntra','Flipkart'].includes(p.platform)); else if(platform!=='ALL')a=a.filter(p=>p.platform===platform); if(priceBand==='UNDER_299')a=a.filter(p=>p.price<300); if(priceBand==='300_499')a=a.filter(p=>p.price>=300&&p.price<=499); if(priceBand==='500_999')a=a.filter(p=>p.price>=500&&p.price<=999); if(priceBand==='1000_PLUS')a=a.filter(p=>p.price>=1000); if(query){const q=query.toLocaleLowerCase('en-IN').replace(/\s+/g,' ').trim();a=a.filter(p=>[p.name,p.category,p.platform,p.keywords,p.description].filter(Boolean).join(' ').toLocaleLowerCase('en-IN').includes(q));} const sort=$('sort-filter')?.value||'recommended'; if(sort==='price-asc')a.sort((x,y)=>x.price-y.price); if(sort==='price-desc')a.sort((x,y)=>y.price-x.price); if(sort==='newest')a.reverse(); return a; }
+  function renderGrid(id,list){const el=$(id); if(el)el.innerHTML=list.length?list.map(card).join(''):'<p class="col-span-full text-center text-sm text-gray-500 py-10">No products match yet. Try another filter or add a deal.</p>';}
+  function render(){const list=matching(); renderGrid('catalogue-products-grid',list); $('catalogue-count-label') && ($('catalogue-count-label').textContent=`Showing ${list.length} matching products`); renderGrid('trending-grid',products.filter(p=>p.trending&&(trendingTab==='ALL'||(trendingTab==='Fashion'?/fashion/i.test(p.category):p.category===trendingTab)))); renderGrid('platform-deals-grid',products.filter(p=>p.bestDeal&&(bestTab==='ALL'||(bestTab==='OTHERS'?['Myntra','Flipkart'].includes(p.platform):p.platform===bestTab)))); renderGrid('todays-deals-grid',products.filter(p=>p.bestDeal).slice(0,4)); renderGrid('popular-grid',products.filter(p=>p.popular).slice(0,4)); renderGrid('new-arrivals-grid',products.filter(p=>p.recent).slice(0,4)); renderGrid('hero-spotlight-card',products.filter(p=>p.bestDeal).slice(0,1)); renderCategories(); renderAdminTable(); }
+  const cats=[['ALL','All'],['Fashion','Fashion'],['Beauty & Skincare','Beauty'],['Electronics & Gadgets','Electronics'],['Home & Kitchen','Home & Kitchen'],['Accessories','Accessories']];
+  function renderCategories(){const g=$('categories-grid');if(g)g.innerHTML=cats.slice(1).map(([v,l])=>`<button onclick="selectNavCategory('${v}',true)" class="cat-card text-left rounded-2xl border border-gray-200 overflow-hidden bg-white p-4 hover:border-gold-400"><span class="text-2xl">${v==='Fashion'?'👗':v==='Beauty & Skincare'?'✨':v==='Electronics & Gadgets'?'🎧':v==='Home & Kitchen'?'🏡':'⌚'}</span><span class="block font-extrabold text-sm mt-2">${l}</span><span class="text-xs text-gray-500">${products.filter(p=>p.category===v).length} deals</span></button>`).join(''); const pills=$('catalogue-category-pills'); if(pills)pills.innerHTML=cats.map(([v,l])=>`<button onclick="selectNavCategory('${v}',false)" class="px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap ${category===v?'bg-obsidian-950 text-gold-400':'bg-white border border-gray-200 text-gray-700'}">${l}</button>`).join(''); }
+  async function loadRemoteDeals(searchTerm, sequence){
+    if(searchTerm.length < 2){ remoteProducts=[]; render(); return; }
+    try{
+      const response=await fetch(`/api/products?q=${encodeURIComponent(searchTerm)}`,{headers:{'Accept':'application/json'}});
+      if(!response.ok) throw new Error(`API returned ${response.status}`);
+      const payload=await response.json();
+      if(sequence!==remoteSearchSequence) return;
+      remoteProducts=Array.isArray(payload.products)?payload.products:[];
+      render();
+      if(!payload.configured && !remoteProducts.length) console.info('Deal Hunter API is waiting for approved Flipkart affiliate credentials.');
+    }catch(error){
+      if(sequence===remoteSearchSequence){ remoteProducts=[]; render(); console.warn('Live deals are not connected yet:',error.message); }
+    }
+  }
+  function scheduleRemoteDeals(term){
+    clearTimeout(remoteSearchTimer);
+    const clean=term.trim();
+    const sequence=++remoteSearchSequence;
+    if(clean.length<2){remoteProducts=[];render();return;}
+    remoteSearchTimer=setTimeout(()=>loadRemoteDeals(clean,sequence),450);
+  }
+  window.handleSearchInput=(v,submit)=>{query=v.trim();['desktop-search-input','mobile-search-input','catalogue-search-input'].forEach(id=>{if($(id)&&$(id).value!==v)$(id).value=v;});render();scheduleRemoteDeals(query);if(submit)scrollToCatalogue();};
+  window.clearSearch=()=>{query='';remoteProducts=[];remoteSearchSequence++;clearTimeout(remoteSearchTimer);['desktop-search-input','mobile-search-input','catalogue-search-input'].forEach(id=>{if($(id))$(id).value='';});render();};
+  window.selectNavCategory=(v,scroll)=>{category=v;render();if(scroll)scrollToCatalogue();};
+  window.selectPlatformFilter=(v)=>{platform=v;render();}; window.selectPriceFilter=(v)=>{priceBand=v;render();};
+  window.filterByPlatformQuick=(v)=>{platform=v;category='ALL';render();scrollToCatalogue();};
+  window.applyFilters=()=>render(); window.resetAllFilters=()=>{category=platform=priceBand='ALL';query='';window.clearSearch();render();};
+  window.scrollToCatalogue=()=> $('catalogueSection')?.scrollIntoView({behavior:'smooth'});
+  window.setTrendingTab=v=>{trendingTab=v;render();}; window.setBestDealsPlatform=v=>{bestTab=v;render();};
+  window.toggleMobileMenu=()=>{$('mobile-nav-drawer')?.classList.toggle('hidden');$('mobile-menu-btn')?.setAttribute('aria-expanded',String(!$('mobile-nav-drawer')?.classList.contains('hidden')));};
+  window.closeMobileMenu=()=>{$('mobile-nav-drawer')?.classList.add('hidden');}; window.toggleMobileFilterDrawer=()=>{$('platform-price-filter-panel')?.classList.toggle('hidden');};
+  window.navigateTo=(page)=>{const main=$('main-storefront'),info=$('info-page-view'),content=$('info-page-content');const pages={about:['About DEAL HUNTER INDIA',`We curate product listings from Indian shopping marketplaces so visitors can discover products in one place. We are an independent discovery website, not the merchant or seller.`],disclosure:['Affiliate Disclosure',`Some links may be affiliate links. If you buy through an eligible link, we may earn a commission at no additional cost to you. Availability, seller, shipping, and final price are controlled by the merchant. We only mark links as affiliate links when properly configured.`],contact:['Contact',`For questions, corrections, or partnership enquiries, email: <a class="text-amber-700 underline" href="mailto:hello@dealhunterindia.example">hello@dealhunterindia.example</a>. Replace this placeholder address with your real monitored email before publishing.`],privacy:['Privacy Policy',`This demo storefront stores catalogue data in this browser only. Do not submit sensitive personal information. A live newsletter/contact service must publish its own accurate privacy notice and retention practices.`],terms:['Terms of Use',`Product details and prices can change without notice. Confirm all product information, seller details, delivery terms, and return policies on the merchant website before purchase. DEAL HUNTER INDIA is not the seller.`]}; if(page==='home'){main?.classList.remove('hidden');info?.classList.add('hidden');window.scrollTo({top:0,behavior:'smooth'});return;} const item=pages[page]||pages.about;content.innerHTML=`<h1 class="font-serif text-3xl font-extrabold mb-4">${item[0]}</h1><p class="text-sm leading-7 text-gray-700">${item[1]}</p>`;main?.classList.add('hidden');info?.classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'});};
+  window.openOwnerModal=()=>{$('owner-modal')?.classList.remove('hidden');$('admin-login-form')?.classList.add('hidden');}; window.closeOwnerModal=()=>{$('owner-modal')?.classList.add('hidden');};
+  function showProductImagePreview(src, status='Image ready') {
+    const wrap=$('prod-image-preview-wrap'), img=$('prod-image-preview'), label=$('prod-image-status');
+    if(!src){wrap?.classList.add('hidden');if(img)img.removeAttribute('src');return;}
+    img.src=src; wrap?.classList.remove('hidden'); if(label)label.textContent=status;
+  }
+  window.clearProductImage=()=>{selectedProductImage='';$('prod-image-file').value='';showProductImagePreview('');};
+  window.resetCrudForm=()=>{$('product-crud-form')?.reset();$('edit-product-id').value='';selectedProductImage='';showProductImagePreview('');$('prod-trending').checked=false;$('prod-bestdeal').checked=false;$('prod-popular').checked=false;$('prod-recent').checked=true;};
+  async function compressImageFile(file) {
+    if(!file || !file.type.startsWith('image/')) throw new Error('Please choose a valid image file.');
+    if(file.size > 8 * 1024 * 1024) throw new Error('Choose an image smaller than 8 MB.');
+    const source=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(new Error('Could not read this image.'));r.readAsDataURL(file);});
+    const img=await new Promise((resolve,reject)=>{const el=new Image();el.onload=()=>resolve(el);el.onerror=()=>reject(new Error('This image could not be opened.'));el.src=source;});
+    const max=900, scale=Math.min(1,max/Math.max(img.width,img.height));
+    const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+    const ctx=canvas.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+    return canvas.toDataURL('image/jpeg',0.78);
+  }
+  window.saveProductFromForm=async(e)=>{
+    e.preventDefault();
+    const id=$('edit-product-id').value||'p-'+Date.now();
+    const previous=products.find(x=>x.id===id);
+    const image=selectedProductImage || previous?.image || '';
+    if(!image){showToast('Please upload a product image first.');return;}
+    const product={id,name:$('prod-name').value.trim(),platform:$('prod-platform').value,category:$('prod-category').value,price:Number($('prod-price').value),originalPrice:Number($('prod-original-price').value)||0,image,url:$('prod-url').value.trim(),trending:$('prod-trending').checked,bestDeal:$('prod-bestdeal').checked,popular:$('prod-popular').checked,recent:$('prod-recent').checked,demo:$('prod-placeholder').checked};
+    if(!product.name||!product.price||!safeUrl(product.url)){showToast('Enter a name, valid price and full https product link.');return;}
+    const idx=products.findIndex(x=>x.id===id);if(idx>=0)products[idx]=product;else products.unshift(product);
+    if(!persist()){if(idx>=0)products[idx]=previous;else products=products.filter(x=>x.id!==id);return;}
+    render();window.resetCrudForm();showToast('Product and image saved in this browser. Export a backup.');
+  };
+  window.editProduct=(id)=>{
+    const p=products.find(x=>x.id===id);if(!p)return;
+    $('edit-product-id').value=p.id;
+    [['prod-name',p.name],['prod-platform',p.platform],['prod-category',p.category],['prod-price',p.price],['prod-original-price',p.originalPrice||''],['prod-url',p.url]].forEach(([k,v])=>$(k).value=v);
+    selectedProductImage=p.image||'';showProductImagePreview(selectedProductImage,'Saved image (upload a new one to replace)');
+    ['trending','bestdeal','popular','recent','placeholder'].forEach(k=>$('prod-'+k).checked=!!p[k==='placeholder'?'demo':k]);
+    $('product-crud-form').scrollIntoView({behavior:'smooth'});
+  };
+  window.deleteProduct=(id)=>{if(!confirm('Delete this product from this browser catalogue?'))return;products=products.filter(p=>p.id!==id);persist();render();showToast('Product deleted.');};
+  function renderAdminTable(){const body=$('admin-products-tbody');if(!body)return;body.innerHTML=products.map(p=>`<tr><td class="py-3 px-3 font-semibold">${esc(p.name)}</td><td class="py-3 px-3">${esc(p.platform)}</td><td class="py-3 px-3">${money(p.price)}</td><td class="py-3 px-3 text-right whitespace-nowrap"><button onclick="editProduct('${esc(p.id)}')" class="text-blue-700 font-bold mr-3">Edit</button><button onclick="deleteProduct('${esc(p.id)}')" class="text-red-700 font-bold">Delete</button></td></tr>`).join('');$('admin-product-count')&&($('admin-product-count').textContent=products.length);}
+  window.restoreDefaultCatalog=()=>{if(!confirm('Replace your current browser catalogue with the sample products? Export a backup first.'))return;products=defaults.slice();persist();render();showToast('Sample catalogue restored.');};
+  window.exportCatalogJSON=()=>{const blob=new Blob([JSON.stringify(products,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='deal-hunter-india-products.json';a.click();URL.revokeObjectURL(a.href);};
+  window.importCatalogJSON=(e)=>{const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const data=JSON.parse(r.result);if(!Array.isArray(data)||!data.every(p=>p.name&&Number(p.price)>0))throw Error();products=data.map((p,i)=>({...p,id:String(p.id||'import-'+Date.now()+'-'+i)}));persist();render();showToast('Catalogue imported.');}catch{showToast('Invalid product JSON file.');}};r.readAsText(f);e.target.value='';};
+  window.handleNewsletterSubmit=(e)=>{e.preventDefault();const feedback=$('newsletter-feedback');feedback.textContent='Newsletter is not connected yet. No subscription was saved. Add a consent-based email service before enabling sign-ups.';feedback.className='mt-3 text-sm font-semibold text-amber-300';};
+  window.handleAdminLogin=(e)=>{e.preventDefault();showToast('Admin sign-in is not configured. Connect Supabase Auth before using a public admin dashboard.');};
+  window.signOutAdmin=()=>showToast('No admin session is active.'); window.saveGoogleAnalyticsId=()=>showToast('Analytics is not activated in this local-only build.');
+  window.trackAffiliateClick=(id)=>{const p=products.find(x=>x.id===id);if(p&&p.url)console.info('Affiliate/product link opened:',id);};
+  function init(){
+    const imageInput=$('prod-image-file');
+    if(imageInput) imageInput.addEventListener('change',async()=>{
+      const file=imageInput.files?.[0];if(!file)return;
+      try{showToast('Preparing image...');selectedProductImage=await compressImageFile(file);showProductImagePreview(selectedProductImage,'Ready to save');}
+      catch(err){selectedProductImage='';imageInput.value='';showToast(err.message||'Image upload failed.');}
+    });
+    render();const status=$('db-status-text');if(status)status.textContent='Local mode';const dot=$('db-status-dot');if(dot){dot.classList.remove('bg-amber-500');dot.classList.add('bg-zinc-500');}document.querySelectorAll('.reveal-up').forEach(el=>el.classList.add('is-visible'));const form=$('product-crud-form');if(form)form.addEventListener('reset',()=>setTimeout(()=>{$('edit-product-id').value='';},0));}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+
+</script>
+</body>
+</html>
